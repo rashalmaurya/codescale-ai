@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Luxura Handbags – Premium Designer Collection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --clr-bg: #faf9f5;
+            --clr-primary: #000;
+            --clr-accent: #c5a880; /* subtle gold */
+            --clr-card-bg: #fff;
+            --clr-text: #333;
+            --transition: 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--clr-bg);
+            color: var(--clr-text);
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 2rem;
+            z-index: 1000;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .navbar .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--clr-primary);
+        }
+
+        .navbar ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .navbar li {
+            position: relative;
+        }
+
+        .navbar a {
+            font-weight: 500;
+            padding: .5rem;
+            transition: var(--transition);
+        }
+
+        .navbar a:hover {
+            color: var(--clr-accent);
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            background: var(--clr-accent);
+            color: #fff;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: .75rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 80vh;
+            background: url('https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1500&q=80') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+        }
+
+        .hero-content {
+            position: relative;
+            max-width: 800px;
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero .btn {
+            background: var(--clr-accent);
+            color: #fff;
+            padding: .8rem 2rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: var(--transition);
+        }
+
+        .hero .btn:hover {
+            background: #b08c6c;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Featured Collections */
+        .section {
+            padding: 4rem 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: "";
+            width: 60px;
+            height: 2px;
+            background: var(--clr-accent);
+            position: absolute;
+            left: 50%;
+            bottom: -10px;
+            transform: translateX(-50%);
+        }
+
+        .collections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .collection-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .collection-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .collection-card:hover img {
+            transform: scale(1.07);
+        }
+
+        .collection-card .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .collection-card:hover .overlay {
+            opacity: 1;
+        }
+
+        .collection-card .info {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--clr-card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: .5rem;
+        }
+
+        .product-info .price {
+            font-weight: 700;
+            color: var(--clr-primary);
+            margin-top: .5rem;
+        }
+
+        .product-info .add-to-cart {
+            margin-top: 1rem;
+            background: var(--clr-accent);
+            color: #fff;
+            border: none;
+            padding: .6rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .product-info .add-to-cart:hover {
+            background: #b08c6c;
+        }
+
+        /* Footer */
+        .footer {
+            background: #111;
+            color: #ccc;
+            text-align: center;
+            padding: 2rem;
+            font-size: .9rem;
+        }
+
+        .footer a {
+            color: var(--clr-accent);
+        }
+
+        /* Cart Modal */
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 320px;
+            height: 100%;
+            background: #fff;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+            transition: right 0.4s var(--transition);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-modal.open {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h2 {
+            font-size: 1.2rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .cart-close {
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: .8rem;
+            margin-bottom: 1rem;
+        }
+
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .cart-item-details {
+            flex-grow: 1;
+        }
+
+        .cart-item-details h4 {
+            font-size: .95rem;
+            margin-bottom: .3rem;
+        }
+
+        .cart-item-details .price {
+            font-weight: 600;
+            color: var(--clr-primary);
+        }
+
+        .cart-footer {
+            padding: 1rem;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .cart-footer .total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .cart-footer .checkout {
+            width: 100%;
+            background: var(--clr-accent);
+            color: #fff;
+            border: none;
+            padding: .8rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: var(--transition);
+        }
+
+        .cart-footer .checkout:hover {
+            background: #b08c6c;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero p { font-size: 1rem; }
+            .navbar ul { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">Luxura</div>
+        <ul>
+            <li><a href="#collections">Collections</a></li>
+            <li><a href="#shop">Shop</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+        <div class="cart-icon" id="cartToggle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-bag" viewBox="0 0 16 16">
+                <path d="M8 1a2 2 0 0 0-2 2v1H4.5A1.5 1.5 0 0 0 3 5.5v7A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 11.5 4H10V3a2 2 0 0 0-2-2zM6 3a2 2 0 0 1 4 0v1H6V3z"/>
+            </svg>
+            <div class="cart-count" id="cartCount">0</div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Elevate Your Style</h1>
+            <p>Discover the finest handcrafted handbags from world‑renowned designers.</p>
+            <button class="btn">Shop Now</button>
+        </div>
+    </section>
+
+    <!-- Featured Collections -->
+    <section class="section" id="collections">
+        <h2 class="section-title">Featured Collections</h2>
+        <div class="collections">
+            <div class="collection-card">
+                <img src="https://images.unsplash.com/photo-1600180758898-7c7c2c2e6c5b?auto=format&fit=crop&w=600&q=80" alt="Classic Leather">
+                <div class="overlay"></div>
+                <div class="info">Classic Leather</div>
+            </div>
+            <div class="collection-card">
+                <img src="https://images.unsplash.com/photo-1593032457860-2c0c8a4e6e91?auto=format&fit=crop&w=600&q=80" alt="Modern Minimalist">
+                <div class="overlay"></div>
+                <div class="info">Modern Minimalist</div>
+            </div>
+            <div class="collection-card">
+                <img src="https://images.unsplash.com/photo-1606813900581-0c9e2c2f4c57?auto=format&fit=crop&w=600&q=80" alt="Evening Glamour">
+                <div class="overlay"></div>
+                <div class="info">Evening Glamour</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section class="section" id="shop">
+        <h2 class="section-title">Shop Our Handbags</h2>
+        <div class="product-grid">
+            <!-- Product Card Template -->
+            <div class="product-card" data-id="1" data-name="Evelyn Tote" data-price="349">
+                <img src="https://images.unsplash.com/photo-1616598729188-2c6d9a2c9f38?auto=format&fit=crop&w=600&q=80" alt="Evelyn Tote">
+                <div class="product-info">
+                    <h3>Evelyn Tote</h3>
+                    <p class="price">$349</p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+            </div>
+            <div class="product-card" data-id="2" data-name="Marcel Satchel" data-price="425">
+                <img src="https://images.unsplash.com/photo-1616179272719-6e6c9c9b2a30?auto=format&fit=crop&w=600&q=80" alt="Marcel Satchel">
+                <div class="product-info">
+                    <h3>Marcel Satchel</h3>
+                    <p class="price">$425</p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+            </div>
+            <div class="product-card" data-id="3" data-name="Lila Clutch" data-price="199">
+                <img src="https://images.unsplash.com/photo-1600180758898-7c7c2c2e6c5b?auto=format&fit=crop&w=600&q=80" alt="Lila Clutch">
+                <div class="product-info">
+                    <h3>Lila Clutch</h3>
+                    <p class="price">$199</p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+            </div>
+            <div class="product-card" data-id="4" data-name="Arielle Backpack" data-price="279">
+                <img src="https://images.unsplash.com/photo-1585386959984-a415522f2b68?auto=format&fit=crop&w=600&q=80" alt="Arielle Backpack">
+                <div class="product-info">
+                    <h3>Arielle Backpack</h3>
+                    <p class="price">$279</p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+            </div>
+            <div class="product-card" data-id="5" data-name="Sofia Crossbody" data-price="215">
+                <img src="https://images.unsplash.com/photo-1556905055-8f358a5a0c7d?auto=format&fit=crop&w=600&q=80" alt="Sofia Crossbody">
+                <div class="product-info">
+                    <h3>Sofia Crossbody</h3>
+                    <p class="price">$215</p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+            </div>
+            <div class="product-card" data-id="6" data-name="Verona Hobo" data-price="332">
+                <img src="https://images.unsplash.com/photo-1585386959984-a415522f2b68?auto=format&fit=crop&w=600&q=80" alt="Verona Hobo">
+                <div class="product-info">
+                    <h3>Verona Hobo</h3>
+                    <p class="price">$332</p>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 Luxura Handbags. All rights reserved. <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p>
+    </footer>
+
+    <!-- Cart Modal -->
+    <aside class="cart-modal" id="cartModal">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <span class="cart-close" id="cartClose">&times;</span>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p style="text-align:center; color:#777;">Your cart is empty.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="total">
+                <span>Total</span>
+                <span id="cartTotal">$0</span>
+            </div>
+            <button class="checkout">Proceed to Checkout</button>
+        </div>
+    </aside>
+
+    <script>
+        // Simple cart logic
+        const cart = [];
+        const cartCountEl = document.getElementById('cartCount');
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartTotalEl = document.getElementById('cartTotal');
+        const cartModal = document.getElementById('cartModal');
+        const cartToggle = document.getElementById('cartToggle');
+        const cartClose = document.getElementById('cartClose');
+
+        function updateCartUI() {
+            cartCountEl.textContent = cart.length;
+            cartItemsEl.innerHTML = '';
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = '<p style="text-align:center; color:#777;">Your cart is empty.</p>';
+                cartTotalEl.textContent = '$0';
+                return;
+            }
+
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = \`
+                    <img src="\${item.img}" alt="\${item.name}">
+                    <div class="cart-item-details">
+                        <h4>\${item.name}</h4>
+                        <div class="price">$\${item.price}</div>
+                    </div>
+                \`;
+                cartItemsEl.appendChild(div);
+            });
+            cartTotalEl.textContent = '$' + total;
+        }
+
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const card = e.target.closest('.product-card');
+                const id = card.dataset.id;
+                const name = card.dataset.name;
+                const price = parseInt(card.dataset.price);
+                const img = card.querySelector('img').src;
+                // Prevent duplicate entries
+                if (!cart.find(i => i.id === id)) {
+                    cart.push({ id, name, price, img });
+                    updateCartUI();
+                }
+            });
+        });
+
+        cartToggle.addEventListener('click', () => {
+            cartModal.classList.add('open');
+        });
+
+        cartClose.addEventListener('click', () => {
+            cartModal.classList.remove('open');
+        });
+    </script>
+</body>
+</html>

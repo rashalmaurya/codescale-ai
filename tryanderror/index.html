@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CodeScale Mascot</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap">
+<style>
+  :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #c6cbd1 0%, #d3d7db 55%, #dcdfe2 100%);
+  }
+  .scaler { width: 560px; height: 800px; flex: none; transform-origin: center center; }
+  .fig { position: relative; width: 560px; height: 800px; animation: bob 4s ease-in-out infinite; }
+  .fig > * { position: absolute; }
+
+  .shadow { left: 120px; top: 762px; width: 320px; height: 34px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(70,80,90,.35) 0%, rgba(70,80,90,0) 70%); animation: shadow 4s ease-in-out infinite; }
+
+  .leg { top: 690px; width: 82px; height: 88px; border-radius: 30px 30px 40px 40px;
+    background: linear-gradient(90deg, #e6dccf, #f6efe5 45%, #e9e0d3);
+    box-shadow: inset 0 -8px 12px rgba(150,130,110,.18); }
+  .leg.l { left: 182px; } .leg.r { left: 304px; }
+
+  .arm { top: 462px; width: 86px; height: 214px; border-radius: 44px 44px 50px 50px;
+    background: linear-gradient(90deg, #f7f0e6, #efe6da 60%, #e2d8ca);
+    box-shadow: inset 0 -10px 16px rgba(150,130,110,.2), 0 6px 14px rgba(90,100,110,.12); }
+  .arm.l { left: 112px; transform: rotate(18deg); }
+  .arm.r { left: 362px; transform: rotate(-18deg); background: linear-gradient(270deg, #f7f0e6, #efe6da 60%, #e2d8ca); }
+
+  .body { left: 172px; top: 436px; width: 216px; height: 270px; border-radius: 46% 46% 34% 34% / 22% 22% 16% 16%;
+    background: radial-gradient(ellipse at 40% 25%, #fffaf2 0%, #f4ece1 55%, #e6dccf 100%);
+    box-shadow: inset 0 -14px 22px rgba(150,130,110,.2), 0 10px 20px rgba(90,100,110,.12); }
+
+  .helmet { left: 9px; top: 4px; width: 542px; height: 450px; border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
+    background: radial-gradient(ellipse at 38% 22%, #fffefb 0%, #f7f1e7 38%, #ebe2d5 75%, #ddd2c3 100%);
+    box-shadow: inset -18px -22px 36px rgba(150,128,105,.22), inset 14px 10px 30px rgba(255,255,255,.7), 0 18px 28px rgba(90,100,110,.15); }
+
+  .face { left: 56px; top: 252px; width: 448px; height: 202px; border-radius: 46% 46% 50% 50% / 26% 26% 74% 74%;
+    background: radial-gradient(ellipse at 50% 60%, #f7f0e6 0%, #f0e7da 70%, #e8ddcf 100%);
+    box-shadow: inset 0 16px 20px -6px rgba(120,98,75,.38), inset 0 -6px 12px rgba(150,130,110,.12); overflow: hidden; }
+  .face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
+
+  .brand { left: 0; width: 560px; top: 152px; text-align: center; font: 800 50px/1 "Nunito", "Varela Round", ui-rounded, "Segoe UI", system-ui, sans-serif;
+    letter-spacing: .5px; color: #6f6b66; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+
+  .eye { top: 276px; width: 58px; height: 82px; border-radius: 50%;
+    background: radial-gradient(ellipse at 38% 30%, #4a4a4a 0%, #161616 28%, #000 70%);
+    box-shadow: 0 2px 4px rgba(0,0,0,.25); animation: blink 5s infinite; transform-origin: center; }
+  .eye::after { content: ""; position: absolute; left: 14px; top: 14px; width: 12px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.3); filter: blur(1px); }
+  .eye.l { left: 122px; } .eye.r { left: 384px; }
+
+  .blush { top: 330px; width: 92px; height: 58px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(240,170,150,.55) 0%, rgba(240,170,150,0) 70%); }
+  .blush.l { left: 70px; } .blush.r { left: 400px; }
+
+  .mouth { left: 270px; top: 338px; width: 22px; height: 8px; border-top: 3px solid #6a5f58; border-radius: 50% 50% 0 0; }
+
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes shadow { 0%,100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.92); opacity: .8; } }
+  @keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+  @media (prefers-reduced-motion: reduce) { .fig, .shadow, .eye { animation: none; } }
+</style>
+</head>
+<body>
+  <div class="scaler" id="scaler">
+    <div class="fig">
+      <div class="shadow"></div>
+      <div class="leg l"></div><div class="leg r"></div>
+      <div class="arm l"></div><div class="arm r"></div>
+      <div class="body"></div>
+      <div class="helmet"></div>
+      <div class="brand">CodeScale</div>
+      <div class="face"></div>
+      <div class="blush l"></div><div class="blush r"></div>
+      <div class="eye l"></div><div class="eye r"></div>
+      <div class="mouth"></div>
+    </div>
+  </div>
+<script>
+  function fit() {
+    var s = Math.min(window.innerWidth / 620, window.innerHeight / 860);
+    document.getElementById('scaler').style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+{
+  "name": "codescale-ai",
+  "displayName": "CodeScale AI",
+  "description": "Find slow code, benchmark alternatives, and verify faster versions before you ship.",
+  "version": "0.0.3",
+  "icon": "images/icon.png",
+  "license": "MIT",
+  "pricing": "Free",
+  "keywords": [
+    "performance",
+    "optimization",
+    "benchmark",
+    "complexity",
+    "python",
+    "scalability"
+  ],
+  "galleryBanner": {
+    "color": "#1e1e2e",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codescale-ai.setApiKey",
+        "title": "CodeScale AI: Set Groq API Key"
+      },
+      {
+        "command": "codescale-ai.checkApiKey",
+        "title": "CodeScale AI: Check Groq API Key"
+      },
+      {
+        "command": "codescale-ai.testGroq",
+        "title": "CodeScale AI: Test Groq Connection"
+      },
+      {
+        "command": "codescale-ai.openChat",
+        "title": "CodeScale AI: Open Chat"
+      },
+      {
+        "command": "codescale-ai.readWorkspace",
+        "title": "CodeScale AI: Read Workspace"
+      },
+      {
+        "command": "codescale-ai.analyzeCurrentFile",
+        "title": "CodeScale AI: Analyze Current File"
+      },
+      {
+        "command": "codescale-ai.benchmarkFunction",
+        "title": "CodeScale AI: Benchmark Function"
+      },
+      {
+        "command": "codescale-ai.suggestDSA",
+        "title": "CodeScale AI: Suggest Data Structures"
+      },
+      {
+        "command": "codescale-ai.suggestTests",
+        "title": "CodeScale AI: Suggest Tests"
+      },
+      {
+        "command": "codescale-ai.verifyImplementations",
+        "title": "CodeScale AI: Verify Optimized Version"
+      },
+      {
+        "command": "codescale-ai.findWorstCase",
+        "title": "CodeScale AI: Find Worst-Case Input"
+      },
+      {
+        "command": "codescale-ai.compareImplementations",
+        "title": "CodeScale AI: Find Crossover Between Two Versions"
+      },
+      {
+        "command": "codescale-ai.runTests",
+        "title": "CodeScale AI: Run Tests"
+      },
+      {
+        "command": "codescale-ai.scanSecrets",
+        "title": "CodeScale AI: Scan for Secrets"
+      },
+      {
+        "command": "codescale-ai.optimizeWithAI",
+        "title": "CodeScale AI: Optimize with AI (Diff Preview)"
+      },
+      {
+        "command": "codescale-ai.showHistory",
+        "title": "CodeScale AI: Show History"
+      },
+      {
+        "command": "codescale-ai.exportReport",
+        "title": "CodeScale AI: Export Report"
+      },
+      {
+        "command": "codescale-ai.setTargetFromTree",
+        "title": "CodeScale AI: Set as Target"
+      },
+      {
+        "command": "codescale-ai.removeQuick",
+        "title": "CodeScale AI: Remove from Quick Targets",
+        "icon": "$(close)"
+      },
+      {
+        "command": "codescale-ai.checkHygiene",
+        "title": "CodeScale AI: Check Code Hygiene"
+      },
+      {
+        "command": "codescale-ai.analyzeRepository",
+        "title": "CodeScale AI: Analyze Repository"
+      },
+      {
+        "command": "codescale-ai.cleanCsv",
+        "title": "CodeScale AI: Clean CSV File"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codescale",
+          "title": "CodeScale AI",
+          "icon": "$(symbol-method)"
+        }
+      ]
+    },
+    "views": {
+      "codescale": [
+        {
+          "id": "codescale-ai.quickTargets",
+          "name": "Quick Targets"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codescale-ai.quickTargets",
+        "contents": "Drop files or folders here from your file manager to use them as targets."
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "codescale-ai.setTargetFromTree",
+          "when": "false"
+        },
+        {
+          "command": "codescale-ai.removeQuick",
+          "when": "false"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "codescale-ai.removeQuick",
+          "when": "view == codescale-ai.quickTargets && viewItem == quick",
+          "group": "inline"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "pretest": "npm run lint",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "24.x",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "eslint": "^10.5.0",
+    "globals": "^17.13.0"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
+  },
+  "dependencies": {
+    "groq-sdk": "^1.6.0"
+  },
+  "publisher": "codescaleai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shreyaya-sen/Proactive-Code-Scalability-Optimizer-.git"
+  }
+}

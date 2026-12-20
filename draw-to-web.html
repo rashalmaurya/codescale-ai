@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Draw → Website</title>
+<meta name="claude:search" content="A retro Decker-style drawing tool. Draw with pens, markers, brushes, shapes, stars and hearts, fill colors, then see your drawing turn into live HTML and SVG code with a running website preview next to it. Similar to a pixel paint app or a sketch-to-code playground.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#1b1a17;--paper:#f8f2cf;--dim:#6e6a53;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#1b1a17;--paper:#f8f2cf;--dim:#6e6a53}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Courier New",Courier,monospace;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(#6e6a53 .7px,transparent .9px);background-size:3px 3px;min-height:100vh}
+.win{max-width:1100px;margin:0 auto;background:var(--paper);border-left:3px solid var(--ink);border-right:3px solid var(--ink);min-height:100vh}
+.menu{display:flex;gap:18px;padding:6px 14px;border-bottom:3px solid var(--ink);font-weight:bold;font-size:18px;background:var(--paper)}
+.menu button{all:unset;cursor:pointer;padding:0 4px}
+.menu button:hover{background:var(--ink);color:var(--paper)}
+.main{display:grid;grid-template-columns:1fr 190px;gap:14px;padding:14px;background-image:radial-gradient(#6e6a53 .7px,transparent .9px);background-size:3px 3px}
+.frame{border:3px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);align-self:start}
+#c{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none;background:var(--paper)}
+.pal{display:flex;flex-direction:column;gap:7px}
+.tool{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;border:3px solid var(--ink);background:var(--paper);padding:3px 4px;box-shadow:3px 3px 0 var(--ink)}
+.tool i{font-style:normal;width:16px;text-align:center;font-weight:bold}
+.tool span{flex:1;background:var(--ink);color:var(--paper);border-radius:10px;padding:2px 10px;font-weight:bold;font-size:16px;text-align:center;letter-spacing:1px}
+.tool.on{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink);background:#e9dfa6}
+.tool.on span{outline:2px dashed var(--ink);outline-offset:2px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px}
+.sw button{all:unset;cursor:pointer;aspect-ratio:1;border:3px solid var(--ink)}
+.sw button.on{outline:3px dashed var(--ink);outline-offset:1px}
+.pal input[type=color]{width:100%;height:30px;border:3px solid var(--ink);padding:0;background:var(--paper);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:0 14px 14px}
+.btn{all:unset;cursor:pointer;font-weight:bold;font-size:22px;letter-spacing:1px;padding:6px 14px;border:3px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);transform:rotate(-1deg)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.blk{background:var(--ink);color:var(--paper);transform:rotate(1deg)}
+.btn.blk:hover{background:var(--paper);color:var(--ink)}
+.sz{display:flex;align-items:center;gap:6px;border:3px solid var(--ink);background:var(--paper);padding:2px 8px;font-size:13px;position:relative;margin-top:14px}
+.sz b{position:absolute;top:-16px;left:8px;font-size:13px;background:var(--paper);padding:0 4px}
+.sz button{all:unset;cursor:pointer;font-size:22px;padding:0 6px;font-weight:bold}
+.dot{width:34px;height:34px;display:grid;place-items:center}
+.dot u{display:block;background:var(--ink);border-radius:50%}
+.opts{border:3px solid var(--ink);background:var(--paper);padding:6px 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;position:relative;margin-top:14px}
+.opts b{position:absolute;top:-16px;left:8px;background:var(--paper);padding:0 4px;letter-spacing:3px}
+.opts label{cursor:pointer;display:flex;align-items:center;gap:4px}
+.opts input[type=color]{width:34px;height:22px;border:2px solid var(--ink);padding:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px 20px}
+.box{border:3px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;min-width:0}
+.box h3{margin:0;padding:4px 10px;background:var(--ink);color:var(--paper);font-size:15px;letter-spacing:3px;display:flex;justify-content:space-between;align-items:center}
+.box h3 span button{all:unset;cursor:pointer;border:2px solid var(--paper);padding:0 8px;margin-left:6px;letter-spacing:1px;font-size:13px}
+.box h3 span button:hover{background:var(--paper);color:var(--ink)}
+iframe{border:0;width:100%;height:380px;background:#fff}
+textarea{border:0;width:100%;height:380px;resize:vertical;background:var(--paper);color:var(--ink);font:13px/1.4 "Courier New",monospace;padding:8px;outline:none;white-space:pre;tab-size:2}
+.help{display:none;margin:0 14px 14px;border:3px dashed var(--ink);padding:8px 12px;background:var(--paper);font-size:14px}
+.help.on{display:block}
+@media (max-width:780px){.main{grid-template-columns:1fr}.pal{display:grid;grid-template-columns:repeat(2,1fr)}.sw,.pal input{grid-column:1/-1}.split{grid-template-columns:1fr}.btn{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="menu">
+    <button id="mDecker">Decker</button><button id="mFile">File</button><button id="mEdit">Edit</button><button id="mCard">Card</button><button id="mTool">Tool</button><button id="mHelp">Help</button>
+  </div>
+  <div class="help" id="help">Draw on the canvas. Pick a tool on the right. <b>Code and preview update live.</b> Edit the code, press RUN to test it. EXPORT copies the full page: save it as <code>index.html</code> and open it. File = export, Edit = oops, Card = crop, Tool = next tool.</div>
+  <div class="main">
+    <div class="frame"><svg id="c" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"><rect id="bg" x="0" y="0" width="640" height="400" fill="#f8f2cf"/><g id="layer"></g></svg></div>
+    <div class="pal" id="pal"></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="bExport">EXPORT</button>
+    <button class="btn" id="bCrop">CROP</button>
+    <button class="btn blk" id="bOops">OOPS!</button>
+    <div class="sz"><b>marker size</b><button id="szm">◂</button><div class="dot"><u id="dot"></u></div><button id="szp">▸</button></div>
+    <div class="opts"><b>op ti on s</b>
+      <label><input type="checkbox" id="fillS"> fill shapes</label>
+      <label><input type="checkbox" id="anim"> wiggle</label>
+      <label><input type="checkbox" id="hov" checked> hover pop</label>
+      <label>paper <input type="color" id="bgc" value="#f8f2cf"></label>
+    </div>
+    <button class="btn" id="bClear" style="margin-left:auto">OBLITERATE!</button>
+  </div>
+  <div class="split">
+    <div class="box"><h3>PREVIEW <span id="status">live</span></h3><iframe id="prev" sandbox="" title="Website preview"></iframe></div>
+    <div class="box"><h3>CODE <span><button id="bRun">RUN</button><button id="bCopy">COPY</button></span></h3><textarea id="code" spellcheck="false"></textarea></div>
+  </div>
+</div>
+<script>
+(function(){
+var S=document.getElementById('c'),L=document.getElementById('layer'),BG=document.getElementById('bg');
+var NS='http://www.w3.org/2000/svg';
+var TOOLS=[['pen','✎','pen'],['marker','▮','marker'],['brush','✺','brush'],['line','╱','line'],['rect','▭','box'],['oval','◯','oval'],['star','★','star'],['heart','♥','heart'],['bucket','◧','fill'],['erase','⌫','erase']];
+var COLORS=['#1b1a17','#e0689a','#2fb5c9','#f2c230','#e8663a','#6aa84f','#6a5acd','#8b5a2b','#d2a98f','#ffffff','#9a9a9a','#2d4a8a'];
+var tool='pen',color='#1b1a17',size=4,undo=[],cur=null,start=null,pts=[],cropped=false,timer=null;
+var $=function(i){return document.getElementById(i)};
+var pal=$('pal');
+TOOLS.forEach(function(t){var b=document.createElement('button');b.className='tool';b.dataset.t=t[0];b.innerHTML='<i>'+t[1]+'</i><span>'+t[2]+'</span>';b.onclick=function(){setTool(t[0])};pal.appendChild(b)});
+var sw=document.createElement('div');sw.className='sw';
+COLORS.forEach(function(c){var b=document.createElement('button');b.style.background=c;b.dataset.c=c;b.onclick=function(){setColor(c)};sw.appendChild(b)});
+pal.appendChild(sw);
+var pick=document.createElement('input');pick.type='color';pick.value=color;pick.oninput=function(){setColor(pick.value)};pal.appendChild(pick);
+function setTool(t){tool=t;[].forEach.call(pal.querySelectorAll('.tool'),function(b){b.classList.toggle('on',b.dataset.t===t)})}
+function setColor(c){color=c;pick.value=c;[].forEach.call(sw.children,function(b){b.classList.toggle('on',b.dataset.c===c)})}
+function setSize(n){size=Math.max(1,Math.min(30,n));var d=$('dot').style;d.width=d.height=Math.max(3,size*1.1)+'px'}
+setTool('pen');setColor(color);setSize(4);
+function r(n){return Math.round(n*10)/10}
+function pt(e){var p=S.createSVGPoint();p.x=e.clientX;p.y=e.clientY;var q=p.matrixTransform(S.getScreenCTM().inverse());return{x:r(q.x),y:r(q.y)}}
+function mk(n,a){var e=document.createElementNS(NS,n);e.setAttribute('class','s');for(var k in a)e.setAttribute(k,a[k]);L.appendChild(e);return e}
+function hit(e){var el=document.elementFromPoint(e.clientX,e.clientY);return(el&&el!==L&&L.contains(el))?el:null}
+function smooth(p){if(p.length<3)return'M'+p[0].x+' '+p[0].y+(p[1]?'L'+p[1].x+' '+p[1].y:'l0.1 0');var d='M'+p[0].x+' '+p[0].y;for(var i=1;i<p.length-1;i++){var m={x:r((p[i].x+p[i+1].x)/2),y:r((p[i].y+p[i+1].y)/2)};d+='Q'+p[i].x+' '+p[i].y+' '+m.x+' '+m.y}var l=p[p.length-1];return d+'L'+l.x+' '+l.y}
+function starPts(b){var cx=b.x+b.w/2,cy=b.y+b.h/2,o=[];for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,k=i%2?0.42:1;o.push(r(cx+Math.cos(a)*b.w/2*k)+','+r(cy+Math.sin(a)*b.h/2*k))}return o.join(' ')}
+function heartD(b){var H=[[.5,1],[.1,.65,0,.4,0,.27],[0,.1,.12,0,.27,0],[.38,0,.46,.06,.5,.16],[.54,.06,.62,0,.73,0],[.88,0,1,.1,1,.27],[1,.4,.9,.65,.5,1]];var d='';H.forEach(function(s,i){var v=[];for(var j=0;j<s.length;j+=2)v.push(r(b.x+s[j]*b.w)+' '+r(b.y+s[j+1]*b.h));d+=(i?'C':'M')+v.join(' ')});return d+'Z'}
+function box(a,b){return{x:r(Math.min(a.x,b.x)),y:r(Math.min(a.y,b.y)),w:r(Math.abs(a.x-b.x)),h:r(Math.abs(a.y-b.y))}}
+function shapeAttrs(){return{stroke:color,'stroke-width':size,fill:$('fillS').checked?color:'none','stroke-linejoin':'round','stroke-linecap':'round'}}
+function update(e,p){
+ if(tool==='pen'||tool==='marker'||tool==='brush'){pts.push(p);cur.setAttribute('d',smooth(pts));return}
+ var b=box(start,p);
+ if(tool==='line'){cur.setAttribute('x2',p.x);cur.setAttribute('y2',p.y)}
+ else if(tool==='rect'){cur.setAttribute('x',b.x);cur.setAttribute('y',b.y);cur.setAttribute('width',b.w);cur.setAttribute('height',b.h)}
+ else if(tool==='oval'){cur.setAttribute('cx',r(b.x+b.w/2));cur.setAttribute('cy',r(b.y+b.h/2));cur.setAttribute('rx',r(b.w/2));cur.setAttribute('ry',r(b.h/2))}
+ else if(tool==='star')cur.setAttribute('points',starPts(b));
+ else if(tool==='heart')cur.setAttribute('d',heartD(b));
+}
+S.addEventListener('pointerdown',function(e){
+ e.preventDefault();S.setPointerCapture(e.pointerId);var p=pt(e);start=p;
+ if(tool==='bucket'){var h=hit(e);if(h){var o=h.getAttribute('fill');h.setAttribute('fill',color);undo.push(function(){h.setAttribute('fill',o)});sync()}start=null;return}
+ if(tool==='erase'){cur='erase';eraseAt(e);return}
+ var a;
+ if(tool==='pen')a={fill:'none',stroke:color,'stroke-width':size,'stroke-linecap':'round','stroke-linejoin':'round'};
+ else if(tool==='marker')a={fill:'none',stroke:color,'stroke-width':size*3,'stroke-opacity':.55,'stroke-linecap':'square','stroke-linejoin':'round'};
+ else if(tool==='brush')a={fill:'none',stroke:color,'stroke-width':size*2.2,'stroke-linecap':'round','stroke-linejoin':'round'};
+ else a=shapeAttrs();
+ var n={pen:'path',marker:'path',brush:'path',line:'line',rect:'rect',oval:'ellipse',star:'polygon',heart:'path'}[tool];
+ if(tool==='line'){a.x1=p.x;a.y1=p.y;a.x2=p.x;a.y2=p.y}
+ cur=mk(n,a);pts=[p];
+ if(n==='path'&&(tool==='pen'||tool==='marker'||tool==='brush'))cur.setAttribute('d',smooth(pts));
+});
+function eraseAt(e){var h=hit(e);if(h){var nx=h.nextSibling;L.removeChild(h);undo.push(function(){L.insertBefore(h,nx)});sync()}}
+S.addEventListener('pointermove',function(e){if(!cur||!start)return;if(cur==='erase'){eraseAt(e);return}update(e,pt(e))});
+function end(){
+ if(cur&&cur!=='erase'){
+  var bb;try{bb=cur.getBBox()}catch(x){bb={width:0,height:0}}
+  var freehand=(tool==='pen'||tool==='marker'||tool==='brush');
+  if(!freehand&&bb.width<3&&bb.height<3&&tool!=='line'){L.removeChild(cur)}
+  else{var c=cur;undo.push(function(){if(c.parentNode)L.removeChild(c)})}
+ }
+ cur=null;start=null;sync();
+}
+S.addEventListener('pointerup',end);S.addEventListener('pointercancel',end);
+function doUndo(){var f=undo.pop();if(f){f();sync()}}
+function doClear(){var kids=[].slice.call(L.children),nx=cropped;kids.forEach(function(k){L.removeChild(k)});undo=[];if(cropped)doCrop();sync()}
+function doCrop(){
+ if(cropped){S.setAttribute('viewBox','0 0 640 400');cropped=false}
+ else{if(!L.children.length)return;var b=L.getBBox(),pad=16,x=Math.max(0,b.x-pad),y=Math.max(0,b.y-pad),w=Math.min(640-x,b.width+pad*2),h=Math.min(400-y,b.height+pad*2);if(w<20||h<20)return;S.setAttribute('viewBox',[r(x),r(y),r(w),r(h)].join(' '));cropped=true}
+ var v=S.getAttribute('viewBox').split(' ');BG.setAttribute('x',v[0]);BG.setAttribute('y',v[1]);BG.setAttribute('width',v[2]);BG.setAttribute('height',v[3]);sync();
+}
+function gen(){
+ var vb=S.getAttribute('viewBox').split(' '),bg=$('bgc').value,o=$('anim').checked,h=$('hov').checked;
+ var body=[].map.call(L.children,function(e){return'    '+e.outerHTML}).join('\n');
+ var css='  body{margin:0;min-height:100vh;display:grid;place-items:center;background:'+bg+'}\n  svg{width:min(94vw,960px);height:auto;display:block}\n  .s{transform-box:fill-box;transform-origin:center'+(h?';transition:transform .2s':'')+'}\n';
+ if(h)css+='  .s:hover{transform:scale(1.08);cursor:pointer}\n';
+ if(o)css+='  @keyframes w{50%{transform:rotate(2deg) scale(1.03)}}\n  .s{animation:w 3s ease-in-out infinite}\n  .s:nth-child(2n){animation-delay:-1s}\n  .s:nth-child(3n){animation-delay:-2s}\n';
+ return'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>My Drawing</title>\n<style>\n'+css+'</style>\n</head>\n<body>\n  <svg viewBox="'+vb.join(' ')+'" xmlns="http://www.w3.org/2000/svg">\n    <rect x="'+vb[0]+'" y="'+vb[1]+'" width="'+vb[2]+'" height="'+vb[3]+'" fill="'+bg+'"/>\n'+body+'\n  </svg>\n</body>\n</html>\n';
+}
+function sync(){clearTimeout(timer);timer=setTimeout(function(){var c=gen();$('code').value=c;$('prev').srcdoc=c;$('status').textContent='live'},80)}
+$('bgc').oninput=function(){BG.setAttribute('fill',this.value);S.style.background=this.value;sync()};
+['fillS','anim','hov'].forEach(function(i){$(i).onchange=sync});
+$('bRun').onclick=function(){$('prev').srcdoc=$('code').value;$('status').textContent='running your code'};
+function copy(){var t=$('code');t.value=gen();t.focus();t.select();var ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value);ok=true}}catch(x){}if(!ok){try{ok=document.execCommand('copy')}catch(x){}}$('status').textContent=ok?'copied! save as index.html':'selected: press Ctrl+C'}
+$('bCopy').onclick=copy;$('bExport').onclick=copy;$('bOops').onclick=doUndo;$('bCrop').onclick=doCrop;$('bClear').onclick=doClear;
+$('szm').onclick=function(){setSize(size-1)};$('szp').onclick=function(){setSize(size+1)};
+$('mFile').onclick=copy;$('mEdit').onclick=doUndo;$('mCard').onclick=doCrop;$('mDecker').onclick=doClear;
+$('mTool').onclick=function(){var i=TOOLS.findIndex(function(t){return t[0]===tool});setTool(TOOLS[(i+1)%TOOLS.length][0])};
+$('mHelp').onclick=function(){$('help').classList.toggle('on')};
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='z'&&document.activeElement!==$('code')){e.preventDefault();doUndo()}});
+sync();
+})();
+</script>
+</body>
+</html>

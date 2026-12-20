@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: codescale-gateway
+    runtime: docker
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+    disk:
+      name: keys
+      mountPath: /data
+      sizeGB: 1

@@ -1,0 +1,20 @@
+node_modules
+.vscode-test/
+*.vsix
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+*.optimized*.py
+.codescale/
+
+# local backups
+*.pre-optimizer
+*.optimizer-backup
+*.before-cleanup
+*.pre-repair
+analyzer - Copy/

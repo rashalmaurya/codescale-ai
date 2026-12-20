@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{CSP_SOURCE}} 'unsafe-inline'; script-src 'nonce-{{NONCE}}'; img-src {{CSP_SOURCE}} data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Error Solver</title>
+<style>
+:root {
+  --fg: var(--vscode-foreground);
+  --bg: var(--vscode-editor-background);
+  --muted: var(--vscode-descriptionForeground);
+  --line: var(--vscode-widget-border, var(--vscode-panel-border, rgba(128,128,128,.35)));
+  --card: var(--vscode-sideBar-background, var(--vscode-editorWidget-background, rgba(128,128,128,.08)));
+  --accent: var(--vscode-button-background);
+  --accent-fg: var(--vscode-button-foreground);
+  --ok: var(--vscode-testing-iconPassed, #3fb950);
+  --warn: var(--vscode-editorWarning-foreground, #d29922);
+  --bad: var(--vscode-errorForeground, #f85149);
+  --add-bg: rgba(63,185,80,.16);
+  --del-bg: rgba(248,81,73,.16);
+  --mono: var(--vscode-editor-font-family, ui-monospace, Consolas, monospace);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 13px); line-height: 1.5;
+}
+main { max-width: 780px; margin: 0 auto; padding: 18px 18px 120px; }
+h1 { font-size: 1.5em; margin: 0 0 2px; font-weight: 650; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0 0 18px; }
+.sec { margin: 0 0 16px; }
+.lab { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 5px; font-weight: 600; }
+.lab small { font-weight: 400; color: var(--muted); }
+textarea {
+  width: 100%; resize: vertical; display: block;
+  background: var(--vscode-input-background); color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, var(--line)); border-radius: 4px;
+  padding: 9px 11px; font-family: var(--mono); font-size: var(--vscode-editor-font-size, 12.5px); line-height: 1.45;
+  tab-size: 4; white-space: pre; overflow: auto;
+}
+textarea:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+#err { min-height: 140px; border-left: 3px solid var(--bad); }
+#code { min-height: 110px; border-left: 3px solid var(--vscode-textLink-foreground, #3794ff); }
+button { font: inherit; cursor: pointer; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+  background: var(--vscode-button-secondaryBackground, rgba(128,128,128,.2)); color: var(--vscode-button-secondaryForeground, var(--fg));
+  border: 1px solid transparent; border-radius: 3px;
+}
+.btn:hover { background: var(--vscode-button-secondaryHoverBackground, rgba(128,128,128,.3)); }
+.btn.pri { background: var(--accent); color: var(--accent-fg); }
+.btn.pri:hover { background: var(--vscode-button-hoverBackground, var(--accent)); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bar { display: flex; flex-wrap: wrap; gap: 7px; }
+.hint { color: var(--muted); font-size: .92em; margin: 7px 0 0; }
+
+/* tray: what you attached */
+#tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+#tray:empty { display: none; }
+.card {
+  position: relative; display: flex; gap: 9px; align-items: center; min-height: 54px; padding: 7px 26px 7px 7px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 5px; cursor: pointer; text-align: left; color: inherit; width: 100%;
+}
+.card:hover { border-color: var(--vscode-focusBorder); }
+.card.sel { border-color: var(--vscode-focusBorder); box-shadow: 0 0 0 1px var(--vscode-focusBorder); }
+.thumb { width: 40px; height: 40px; flex: none; border-radius: 3px; background: rgba(128,128,128,.2) center/cover no-repeat; display: grid; place-items: center; color: var(--muted); }
+.thumb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.meta { min-width: 0; }
+.meta b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.meta span { color: var(--muted); font-size: .88em; }
+.x { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border: 0; background: transparent; color: var(--muted); border-radius: 3px; line-height: 1; font-size: 15px; }
+.x:hover { background: rgba(128,128,128,.25); color: var(--fg); }
+
+/* preview */
+#preview { margin-top: 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--card); display: none; }
+#preview.on { display: block; }
+.pv-head { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .92em; }
+.pv-head b { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-img { padding: 10px; text-align: center; }
+.pv-img img { max-width: 100%; max-height: 340px; border-radius: 3px; }
+.code { font-family: var(--mono); font-size: var(--vscode-editor-font-size, 12.5px); line-height: 1.45; max-height: 320px; overflow: auto; padding: 6px 0; }
+.code .l { display: flex; white-space: pre; }
+.code .n { flex: none; width: 44px; padding-right: 10px; text-align: right; color: var(--muted); user-select: none; }
+.code .t { flex: 1; padding-right: 10px; }
+.tree { padding: 8px 12px; max-height: 260px; overflow: auto; font-family: var(--mono); font-size: .94em; }
+.tree div { white-space: nowrap; }
+
+/* dock */
+#dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bg); border-top: 1px solid var(--line);
+  padding: 10px 18px; display: flex; flex-direction: column; gap: 8px;
+}
+.dock-in { max-width: 780px; margin: 0 auto; width: 100%; display: flex; gap: 12px; align-items: center; }
+.meter { flex: 1; min-width: 0; }
+.meter-bar { height: 6px; border-radius: 3px; background: rgba(128,128,128,.25); overflow: hidden; }
+.meter-bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+.meter-bar i.over { background: var(--warn); }
+.meter-txt { color: var(--muted); font-size: .9em; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#status { color: var(--muted); }
+.spin { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -1px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+
+/* result */
+#res { margin-top: 6px; }
+.panel { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 5px; background: var(--card); padding: 12px 14px; margin: 0 0 12px; }
+.panel.err { border-left-color: var(--bad); }
+.panel.note { border-left-color: var(--warn); }
+.pill { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: .85em; font-weight: 600; margin-right: 8px; border: 1px solid currentColor; }
+.pill.high { color: var(--ok); } .pill.medium { color: var(--warn); } .pill.low { color: var(--bad); }
+.sum { font-size: 1.12em; font-weight: 600; margin: 0 0 6px; }
+.cause { margin: 0; }
+.fix-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.fix-h b { font-size: 1.02em; }
+.chip { font-family: var(--mono); font-size: .88em; padding: 0 7px; border-radius: 3px; background: rgba(128,128,128,.2); border: 0; color: inherit; }
+button.chip:hover { background: rgba(128,128,128,.35); }
+.diff { font-family: var(--mono); font-size: var(--vscode-editor-font-size, 12.5px); border: 1px solid var(--line); border-radius: 4px; overflow: auto; max-height: 300px; margin: 0 0 8px; background: var(--bg); }
+.diff div { white-space: pre; padding: 0 10px 0 22px; position: relative; min-height: 1.45em; }
+.diff .del { background: var(--del-bg); } .diff .add { background: var(--add-bg); }
+.diff .del::before { content: "−"; position: absolute; left: 8px; color: var(--bad); }
+.diff .add::before { content: "+"; position: absolute; left: 8px; color: var(--ok); }
+.why { color: var(--muted); margin: 0 0 8px; font-size: .94em; }
+.okmsg { color: var(--ok); } .badmsg { color: var(--bad); }
+.cmd { display: flex; gap: 8px; align-items: center; font-family: var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; margin: 0 0 6px; }
+.cmd code { flex: 1; overflow: auto; white-space: pre; }
+details { color: var(--muted); font-size: .92em; }
+details summary { cursor: pointer; }
+details ul { margin: 6px 0 0; padding-left: 18px; }
+#toast { position: fixed; top: 10px; right: 12px; z-index: 9; max-width: 70%; background: var(--vscode-notifications-background, var(--card)); color: var(--vscode-notifications-foreground, var(--fg)); border: 1px solid var(--line); border-radius: 4px; padding: 7px 12px; display: none; }
+body.drag main { outline: 2px dashed var(--vscode-focusBorder); outline-offset: -6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Error Solver</h1>
+  <p class="sub">Paste the error. Add screenshots, files, folders and code in the same go. Get the cause and a fix you can apply.</p>
+
+  <div class="sec">
+    <div class="lab"><span>Error</span><small id="errN">0 chars</small></div>
+    <textarea id="err" spellcheck="false" placeholder="Paste the error, stack trace or terminal output here…"></textarea>
+  </div>
+
+  <div class="sec">
+    <div class="lab"><span>Code that fails <small>(optional)</small></span><small id="codeN">0 chars</small></div>
+    <textarea id="code" spellcheck="false" placeholder="Paste the code around the error. It is sent together with the error."></textarea>
+  </div>
+
+  <div class="sec">
+    <div class="lab"><span>Attach</span><small>Paste, drop or use the buttons</small></div>
+    <div class="bar">
+      <button class="btn" id="bPhoto" title="Screenshots of the error or the broken screen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Photo</button>
+      <button class="btn" id="bFiles" title="Pick files from your computer"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Files</button>
+      <button class="btn" id="bFolder" title="Pick a whole folder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Folder</button>
+      <button class="btn" id="bEditor" title="Add the file open in the editor. A selection goes into the code box."><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Open file</button>
+      <button class="btn" id="bProblems" title="Fill the error box from the VS Code Problems panel"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg>Problems</button>
+    </div>
+    <input class="sr" type="file" id="inPhoto" accept="image/*" multiple tabindex="-1">
+    <div id="tray"></div>
+    <div id="preview"></div>
+  </div>
+
+  <div id="res"></div>
+</main>
+
+<div id="dock">
+  <div class="dock-in">
+    <div class="meter">
+      <div class="meter-bar"><i id="mBar"></i></div>
+      <div class="meter-txt" id="mTxt">Nothing to send yet</div>
+    </div>
+    <span id="status"></span>
+    <button class="btn" id="bClear" title="Clear everything">Clear</button>
+    <button class="btn pri" id="bSolve" title="Ctrl+Enter">Solve</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script nonce="{{NONCE}}">
+(function () {
+  var api = acquireVsCodeApi();
+  var $ = function (id) { return document.getElementById(id); };
+  var IN_BUDGET = 4200;
+  var S = { images: [], items: [], webs: [], sel: null, busy: false, n: 0 };
+  var SKIP = /^(node_modules|\.git|\.venv|venv|__pycache__|dist|build|out|\.next|\.cache|target|coverage)$/;
+  var BIN = /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|7z|rar|exe|dll|so|dylib|class|jar|pyc|woff2?|ttf|otf|eot|mp[34]|mov|avi|wasm|bin|db|sqlite|map)$/i;
+
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'class') el.className = attrs[k];
+      else if (k === 'text') el.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
+      else el.setAttribute(k, attrs[k]);
+    }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c != null) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
+    return el;
+  }
+  function svg(d) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.appendChild(p); return s; }
+  var ICON_FILE = 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5';
+  var ICON_FOLDER = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z';
+  function fmt(n) { return Number(n || 0).toLocaleString(); }
+  function kb(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 3500); }
+  function send(m) { api.postMessage(m); }
+
+  // ---------- token meter ----------
+  function estimate() {
+    var t = Math.ceil(($('err').value.length + $('code').value.length) / 2.8);
+    t += S.images.length * 450;
+    S.items.forEach(function (it) { t += it.kind === 'file' ? Math.min(1500, Math.ceil((it.size || 0) / 2.8)) : Math.min(1500, (it.count || 0) * 120); });
+    S.webs.forEach(function (w) { t += Math.min(1500, Math.ceil(w.chars / 2.8)); });
+    return t;
+  }
+  function meter() {
+    $('errN').textContent = fmt($('err').value.length) + ' chars';
+    $('codeN').textContent = fmt($('code').value.length) + ' chars';
+    var t = estimate();
+    var bar = $('mBar');
+    bar.style.width = Math.min(100, Math.round(t / IN_BUDGET * 100)) + '%';
+    bar.className = t > IN_BUDGET ? 'over' : '';
+    $('mTxt').textContent = t === 0 ? 'Nothing to send yet'
+      : t > IN_BUDGET ? 'About ' + fmt(t) + ' tokens of evidence. It will be trimmed to ' + fmt(IN_BUDGET) + '.'
+      : 'About ' + fmt(t) + ' of ' + fmt(IN_BUDGET) + ' tokens';
+  }
+  $('err').addEventListener('input', meter);
+  $('code').addEventListener('input', meter);
+
+  // ---------- tray + preview ----------
+  function all() {
+    return S.images.map(function (x) { return { t: 'img', x: x }; })
+      .concat(S.items.map(function (x) { return { t: 'host', x: x }; }))
+      .concat(S.webs.map(function (x) { return { t: 'web', x: x }; }));
+  }
+  function remove(t, id) {
+    if (t === 'img') S.images = S.images.filter(function (x) { return x.id !== id; });
+    else if (t === 'host') { S.items = S.items.filter(function (x) { return x.id !== id; }); send({ command: 'fixRemove', id: id }); }
+    else S.webs = S.webs.filter(function (x) { return x.id !== id; });
+    if (S.sel === id) S.sel = null;
+    render();
+  }
+  function render() {
+    var tray = $('tray'); tray.textContent = '';
+    all().forEach(function (e) {
+      var x = e.x, thumb, name, sub;
+      if (e.t === 'img') { thumb = h('div', { class: 'thumb', style: 'background-image:url(' + x.dataUrl + ')' }); name = x.name; sub = 'screenshot · ' + kb(x.bytes); }
+      else if (x.kind === 'folder' || x.files) { thumb = h('div', { class: 'thumb' }, svg(ICON_FOLDER)); name = x.name; sub = 'folder · ' + fmt(x.count || x.files.length) + ' files'; }
+      else { thumb = h('div', { class: 'thumb' }, svg(ICON_FILE)); name = x.name; sub = fmt(x.lines || 0) + ' lines'; }
+      var card = h('div', { class: 'card' + (S.sel === x.id ? ' sel' : ''), role: 'button', tabindex: '0', title: x.path || x.name,
+        onclick: function () { S.sel = S.sel === x.id ? null : x.id; render(); },
+        onkeydown: function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); S.sel = S.sel === x.id ? null : x.id; render(); } } },
+        thumb, h('div', { class: 'meta' }, h('b', { text: name }), h('span', { text: sub })),
+        h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove ' + name, onclick: function (ev) { ev.stopPropagation(); remove(e.t, x.id); }, text: '×' }));
+      tray.appendChild(card);
+    });
+    renderPreview();
+    meter();
+  }
+  function codeBlock(text, max) {
+    var lines = String(text).split('\n'); var box = h('div', { class: 'code' });
+    lines.slice(0, max || 400).forEach(function (ln, i) { box.appendChild(h('div', { class: 'l' }, h('span', { class: 'n', text: String(i + 1) }), h('span', { class: 't', text: ln }))); });
+    if (lines.length > (max || 400)) box.appendChild(h('div', { class: 'l' }, h('span', { class: 'n', text: '…' }), h('span', { class: 't', text: (lines.length - (max || 400)) + ' more lines not shown' })));
+    return box;
+  }
+  function renderPreview() {
+    var box = $('preview'); box.textContent = '';
+    var e = all().filter(function (z) { return z.x.id === S.sel; })[0];
+    if (!e) { box.className = ''; return; }
+    box.className = 'on';
+    var x = e.x;
+    if (e.t === 'img') {
+      box.appendChild(h('div', { class: 'pv-head' }, h('b', { text: x.name }), h('span', { text: x.w + '×' + x.h + ' · sent as ' + kb(x.bytes) })));
+      box.appendChild(h('div', { class: 'pv-img' }, h('img', { src: x.dataUrl, alt: x.name })));
+    } else if (x.kind === 'folder' || x.files) {
+      var list = x.tree || x.files.map(function (f) { return f.name; });
+      box.appendChild(h('div', { class: 'pv-head' }, h('b', { text: x.path || x.name }), h('span', { text: fmt(x.count || x.files.length) + ' text files' + (x.skipped ? ' · ' + x.skipped + ' skipped' : '') + (x.truncated ? ' · list capped' : '') })));
+      var tree = h('div', { class: 'tree' });
+      list.slice(0, 120).forEach(function (p) { tree.appendChild(h('div', { text: p })); });
+      if (list.length > 120) tree.appendChild(h('div', { text: '… and ' + (list.length - 120) + ' more' }));
+      box.appendChild(tree);
+    } else {
+      var txt = x.preview != null ? x.preview : x.text;
+      box.appendChild(h('div', { class: 'pv-head' }, h('b', { text: x.path || x.name }), h('span', { text: (x.size ? kb(x.size) : kb(x.chars || 0)) + (x.cut ? ' · preview cut' : '') })));
+      box.appendChild(codeBlock(txt, 400));
+    }
+  }
+
+  // ---------- images ----------
+  function addImageFile(file) {
+    if (!/^image\//.test(file.type)) return;
+    if (S.images.length >= 4) { toast('Four screenshots at most.'); return; }
+    var fr = new FileReader();
+    fr.onerror = function () { toast('Could not read ' + file.name); };
+    fr.onload = function () {
+      var orig = String(fr.result), img = new Image();
+      img.onerror = function () { toast('Could not open ' + file.name); };
+      img.onload = function () {
+        var w = img.naturalWidth, hh = img.naturalHeight, m = Math.max(w, hh), scale = Math.min(1, 1600 / m);
+        var keep = scale === 1 && file.size < 1500000 && /^image\/(png|jpeg|webp)$/.test(file.type);
+        var url = orig;
+        if (!keep) {
+          try {
+            var c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(hh * scale);
+            var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+            url = c.toDataURL('image/jpeg', 0.9); w = c.width; hh = c.height;
+          } catch (e) { url = orig; }
+        }
+        if (url.length > 5400000) { toast(file.name + ' is too large even after shrinking.'); return; }
+        S.images.push({ id: 'i' + (++S.n), name: file.name && file.name !== 'image.png' ? file.name : 'pasted-' + (S.images.length + 1) + '.png', dataUrl: url, bytes: Math.round(url.length * 0.75), w: w, h: hh });
+        S.sel = S.images[S.images.length - 1].id; render();
+      };
+      img.src = orig;
+    };
+    fr.readAsDataURL(file);
+  }
+  $('bPhoto').addEventListener('click', function () { $('inPhoto').click(); });
+  $('inPhoto').addEventListener('change', function (e) { Array.prototype.forEach.call(e.target.files, addImageFile); e.target.value = ''; });
+
+  // ---------- buttons to the extension ----------
+  $('bFiles').addEventListener('click', function () { send({ command: 'fixPickFiles' }); });
+  $('bFolder').addEventListener('click', function () { send({ command: 'fixPickFolder' }); });
+  $('bEditor').addEventListener('click', function () { send({ command: 'fixAddEditor' }); });
+  $('bProblems').addEventListener('click', function () { send({ command: 'fixProblems' }); });
+
+  // ---------- paste + drop ----------
+  document.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [], got = false;
+    for (var i = 0; i < items.length; i++) if (items[i].kind === 'file' && /^image\//.test(items[i].type)) { var f = items[i].getAsFile(); if (f) { addImageFile(f); got = true; } }
+    if (got) e.preventDefault();
+  });
+  function readEntryFile(entry) { return new Promise(function (res) { entry.file(res, function () { res(null); }); }); }
+  function readText(file) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result)); }; r.onerror = function () { res(null); }; r.readAsText(file); }); }
+  function readDir(entry) { return new Promise(function (res) { var all = [], rd = entry.createReader(); (function more() { rd.readEntries(function (b) { if (!b.length) res(all); else { all = all.concat(Array.prototype.slice.call(b)); more(); } }, function () { res(all); }); })(); }); }
+  async function walkEntry(entry, base, out, depth) {
+    if (out.length >= 60 || depth > 5) return;
+    if (entry.isFile) {
+      if (BIN.test(entry.name)) return;
+      var f = await readEntryFile(entry); if (!f || f.size > 100000) return;
+      var t = await readText(f); if (t == null || t.indexOf('\u0000') >= 0) return;
+      out.push({ name: base + entry.name, text: t });
+    } else if (entry.isDirectory && !SKIP.test(entry.name)) {
+      var kids = await readDir(entry);
+      for (var i = 0; i < kids.length; i++) await walkEntry(kids[i], base + entry.name + '/', out, depth + 1);
+    }
+  }
+  async function handleDrop(dt) {
+    var items = dt.items ? Array.prototype.slice.call(dt.items) : [];
+    var entries = items.map(function (it) { return it.webkitGetAsEntry ? it.webkitGetAsEntry() : null; });
+    if (items.length && entries.some(Boolean)) {
+      for (var i = 0; i < entries.length; i++) {
+        var en = entries[i]; if (!en) continue;
+        if (en.isDirectory) {
+          var out = []; await walkEntry(en, '', out, 0);
+          if (!out.length) { toast('No text files found in ' + en.name); continue; }
+          S.webs.push({ id: 'w' + (++S.n), name: en.name, kind: 'folder', files: out.map(function (f) { return { name: f.name, text: f.text }; }), count: out.length, chars: out.reduce(function (s, f) { return s + f.text.length; }, 0), tree: out.map(function (f) { return f.name; }) });
+        } else {
+          var f = await readEntryFile(en); if (f) await addDroppedFile(f);
+        }
+      }
+    } else {
+      for (var j = 0; j < dt.files.length; j++) await addDroppedFile(dt.files[j]);
+    }
+    render();
+  }
+  async function addDroppedFile(f) {
+    if (/^image\//.test(f.type)) { addImageFile(f); return; }
+    if (BIN.test(f.name) || f.size > 200000) { toast(f.name + ' is not a small text file.'); return; }
+    var t = await readText(f); if (t == null || t.indexOf('\u0000') >= 0) { toast(f.name + ' is not a text file.'); return; }
+    S.webs.push({ id: 'w' + (++S.n), name: f.name, kind: 'file', text: t, chars: t.length, lines: t.split('\n').length });
+  }
+  var dragDepth = 0;
+  document.addEventListener('dragenter', function (e) { e.preventDefault(); dragDepth++; document.body.classList.add('drag'); });
+  document.addEventListener('dragleave', function () { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove('drag'); });
+  document.addEventListener('dragover', function (e) { e.preventDefault(); });
+  document.addEventListener('drop', function (e) { e.preventDefault(); dragDepth = 0; document.body.classList.remove('drag'); handleDrop(e.dataTransfer); });
+
+  // ---------- solve ----------
+  function solve() {
+    if (S.busy) return;
+    var webFiles = [];
+    S.webs.forEach(function (w) {
+      if (w.files) w.files.forEach(function (f) { webFiles.push({ name: w.name + '/' + f.name, text: f.text }); });
+      else webFiles.push({ name: w.name, text: w.text, explicit: true });
+    });
+    $('res').textContent = '';
+    send({
+      command: 'fixSolve', error: $('err').value, code: $('code').value,
+      images: S.images.map(function (i) { return { name: i.name, dataUrl: i.dataUrl }; }),
+      itemIds: S.items.map(function (i) { return i.id; }), webFiles: webFiles
+    });
+  }
+  $('bSolve').addEventListener('click', solve);
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); solve(); } });
+  $('bClear').addEventListener('click', function () {
+    if (S.busy) return;
+    S.items.forEach(function (i) { send({ command: 'fixRemove', id: i.id }); });
+    S.images = []; S.items = []; S.webs = []; S.sel = null; $('err').value = ''; $('code').value = ''; $('res').textContent = ''; render();
+  });
+
+  function busy(on, note) {
+    S.busy = on; $('bSolve').disabled = on; $('bClear').disabled = on;
+    var s = $('status'); s.textContent = '';
+    if (on) { s.appendChild(h('span', { class: 'spin' })); s.appendChild(document.createTextNode(note || 'Working…')); }
+  }
+
+  // ---------- result ----------
+  function diffBlock(find, replace) {
+    var d = h('div', { class: 'diff' });
+    if (find) find.split('\n').forEach(function (l) { d.appendChild(h('div', { class: 'del', text: l })); });
+    replace.split('\n').forEach(function (l) { d.appendChild(h('div', { class: 'add', text: l })); });
+    return d;
+  }
+  function showResult(m) {
+    var r = m.result, u = m.usage, res = $('res'); res.textContent = '';
+    res.appendChild(h('div', { class: 'panel' },
+      h('p', { class: 'sum' }, h('span', { class: 'pill ' + r.confidence, text: r.confidence + ' confidence' }), r.summary || 'Result'),
+      r.cause ? h('p', { class: 'cause', text: r.cause }) : null));
+
+    r.fixes.forEach(function (f, i) {
+      var head = h('div', { class: 'fix-h' }, h('b', { text: f.title || 'Fix ' + (i + 1) }), h('span', { class: 'chip', text: f.rel }));
+      var actions = h('div', { class: 'bar' });
+      var card = h('div', { class: 'panel' }, head, diffBlock(f.find, f.replace));
+      if (f.note) card.appendChild(h('p', { class: 'why', text: f.note }));
+      if (f.canApply) {
+        var ap = h('button', { class: 'btn pri', text: 'Apply fix', onclick: function () { send({ command: 'fixApply', index: i, mode: 'apply' }); } });
+        actions.appendChild(ap);
+        actions.appendChild(h('button', { class: 'btn', text: 'Show diff in editor', onclick: function () { send({ command: 'fixApply', index: i, mode: 'diff' }); } }));
+        actions.appendChild(h('button', { class: 'btn', text: 'Open file', onclick: function () { send({ command: 'fixOpenFile', label: f.file }); } }));
+      } else if (f.why) card.appendChild(h('p', { class: 'why', text: f.why }));
+      actions.appendChild(h('button', { class: 'btn', text: 'Copy fix', onclick: function () { send({ command: 'fixCopy', text: f.replace }); } }));
+      card.appendChild(actions); card.appendChild(h('p', { class: 'why', id: 'fixstate' + i }));
+      res.appendChild(card);
+    });
+
+    if (r.commands.length) {
+      var c = h('div', { class: 'panel' }, h('div', { class: 'fix-h' }, h('b', { text: 'Commands' })));
+      r.commands.forEach(function (cmd) {
+        c.appendChild(h('div', { class: 'cmd' }, h('code', { text: cmd }),
+          h('button', { class: 'btn', text: 'Copy', onclick: function () { send({ command: 'fixCopy', text: cmd }); } }),
+          h('button', { class: 'btn', text: 'Run', onclick: function () { send({ command: 'fixRunCommand', text: cmd }); } })));
+      });
+      res.appendChild(c);
+    }
+    if (r.needMore) res.appendChild(h('div', { class: 'panel note' }, h('b', { text: 'To be surer, send: ' }), document.createTextNode(r.needMore)));
+    (m.warnings || []).forEach(function (w) { res.appendChild(h('div', { class: 'panel note', text: w })); });
+
+    var line = 'Sent about ' + fmt(u.sent) + ' tokens' + (u.raw > u.sent + 200 ? ' (trimmed from about ' + fmt(u.raw) + ')' : '') +
+      ' · ' + u.files.length + ' file' + (u.files.length === 1 ? '' : 's') + ' used' + (u.images ? ' · ' + u.images + ' screenshot' + (u.images === 1 ? '' : 's') + ' read' : '') +
+      (u.api ? ' · model saw ' + fmt(u.api) + ' in, wrote ' + fmt(u.out) : '');
+    var det = h('details', null, h('summary', { text: line }));
+    var ul = h('ul');
+    u.files.forEach(function (f) { ul.appendChild(h('li', { text: f.rel + (f.whole ? ' (whole file)' : ' (lines ' + f.from + '–' + f.to + ' of ' + f.total + ')') })); });
+    if (u.dropped) ul.appendChild(h('li', { text: u.dropped + ' lower-ranked file' + (u.dropped === 1 ? '' : 's') + ' left out to stay in budget' }));
+    if (!u.files.length) ul.appendChild(h('li', { text: 'No files were needed. Add the file named in the error to give it more to work with.' }));
+    det.appendChild(ul); res.appendChild(det);
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  window.addEventListener('message', function (ev) {
+    var m = ev.data || {};
+    switch (m.command) {
+      case 'fixAttached':
+        S.items.push(m.item); S.sel = m.item.id; render(); break;
+      case 'fixNotice': toast(m.text); break;
+      case 'fixFillCode': { var c = $('code'); c.value = (c.value ? c.value.replace(/\s+$/, '') + '\n\n' : '') + m.code; meter(); toast('Selection from ' + m.from + ' added to the code box.'); break; }
+      case 'fixFillError': $('err').value = ($('err').value ? $('err').value.replace(/\s+$/, '') + '\n' : '') + m.error; meter(); break;
+      case 'fixBusy': busy(m.on, m.note); break;
+      case 'fixError': busy(false); $('res').textContent = ''; $('res').appendChild(h('div', { class: 'panel err', text: m.text })); break;
+      case 'fixResult': busy(false); showResult(m); break;
+      case 'fixApplied': { var el = $('fixstate' + m.index); if (el) { el.textContent = m.note || ''; el.className = 'why ' + (m.ok ? 'okmsg' : 'badmsg'); } break; }
+    }
+  });
+
+  render();
+  send({ command: 'fixReady' });
+})();
+</script>
+</body>
+</html>

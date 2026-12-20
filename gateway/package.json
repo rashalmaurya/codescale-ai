@@ -1,0 +1,9 @@
+{
+  "name": "codescale-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "main": "gateway-server.js",
+  "scripts": { "start": "node gateway-server.js --public" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "groq-sdk": "^1.6.0" }
+}

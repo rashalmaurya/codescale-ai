@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Themed Website</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: url('sugigore.jpg') no-repeat center top fixed;
+            background-size: cover;
+            color: #fff;
+        }
+        .overlay {
+            background: rgba(0, 0, 0, 0.6);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            padding: 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+        }
+        nav a {
+            color: #fff;
+            padding: 15px 20px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        main {
+            flex: 1;
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            margin-top: 0;
+        }
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        @media (max-width: 600px) {
+            header h1 { font-size: 2em; }
+            nav a { padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <header>
+            <h1>Welcome to My Site</h1>
+        </header>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">About</a>
+            <a href="#">Gallery</a>
+            <a href="#">Contact</a>
+        </nav>
+        <main>
+            <section class="card">
+                <h2>About This Theme</h2>
+                <p>This page uses the <strong>sugigore.jpg</strong> image as a background to reflect the style you provided. The design is simple, clean, and responsive.</p>
+            </section>
+            <section class="card">
+                <h2>Gallery</h2>
+                <p>Insert your own images or content here. The theme works well with a dark overlay and light text.</p>
+            </section>
+            <section class="card">
+                <h2>Contact</h2>
+                <p>Feel free to reach out via email at <a href="mailto:example@example.com" style="color:#ffdd57;">example@example.com</a>.</p>
+            </section>
+        </main>
+        <footer>
+            &copy; 2026 My Themed Website
+        </footer>
+    </div>
+</body>
+</html>

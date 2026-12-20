@@ -1,0 +1,229 @@
+/* -------------------------------------------------
+   Design tokens – can be edited in Frontend‑Studio
+   ------------------------------------------------- */
+:root {
+  /* Colours */
+  --clr-primary: #00ff00;
+  --clr-bg: #0d0d0d;
+  --clr-surface: #1a1a1a;
+  --clr-text: #ffffff;
+  --clr-muted: #333333;
+  --clr-danger: #ff5555;
+  --clr-success: #55ff55;
+
+  /* Typography */
+  --font-family: "Press Start 2P", monospace;
+  --font-size-base: 16px;
+  --line-height: 1.5;
+  --weight-heading: 400;
+
+  /* Spacing */
+  --radius: 4px;
+  --gap: 24px;
+  --spacing-unit: 8px;
+  --max-width: 1200px;
+
+  /* Animations */
+  --transition: 0.2s ease;
+}
+
+/* -------------------------------------------------
+   Global reset & base styles
+   ------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html, body {
+  height: 100%;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  background: var(--clr-bg);
+  color: var(--clr-text);
+}
+a {
+  color: var(--clr-primary);
+  text-decoration: none;
+  transition: var(--transition);
+}
+a:hover {
+  filter: drop-shadow(0 0 4px var(--clr-primary));
+}
+
+/* -------------------------------------------------
+   Layout – CSS Grid with responsive sidebar
+   ------------------------------------------------- */
+#sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 260px;
+  background: var(--clr-surface);
+  padding: var(--spacing-unit);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  overflow-y: auto;
+}
+#sidebar .logo {
+  font-size: 1.2rem;
+  text-align: center;
+  color: var(--clr-primary);
+}
+#menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--clr-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.nav-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-unit);
+}
+.nav-link {
+  padding: var(--spacing-unit);
+  border-radius: var(--radius);
+  background: transparent;
+}
+.nav-link.active,
+.nav-link:hover {
+  background: rgba(0,255,0,0.15);
+}
+
+/* Main content */
+#main-content {
+  margin-left: 260px;
+  padding: var(--gap);
+  max-width: var(--max-width);
+}
+
+/* Modules (cards) */
+.module {
+  background: var(--clr-surface);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  margin-bottom: var(--gap);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 12px rgba(0,255,0,0.2);
+}
+.module h2 {
+  margin-bottom: var(--spacing-unit);
+  color: var(--clr-primary);
+}
+
+/* -------------------------------------------------
+   Component‑specific styles
+   ------------------------------------------------- */
+
+/* Timetable */
+.timetable-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.timetable-table th,
+.timetable-table td {
+  border: 1px solid var(--clr-muted);
+  padding: var(--spacing-unit);
+  text-align: left;
+}
+.timetable-table th {
+  background: var(--clr-muted);
+}
+
+/* Forms */
+input, select, textarea, button {
+  font-family: var(--font-family);
+  font-size: 0.9rem;
+  padding: var(--spacing-unit);
+  border: 1px solid var(--clr-muted);
+  border-radius: var(--radius);
+  background: var(--clr-bg);
+  color: var(--clr-text);
+}
+button {
+  background: var(--clr-primary);
+  color: var(--clr-bg);
+  cursor: pointer;
+  transition: var(--transition);
+}
+button:hover {
+  filter: brightness(1.2);
+}
+
+/* To‑Do list */
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-unit);
+  border-bottom: 1px solid var(--clr-muted);
+}
+.todo-item.completed span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Attendance */
+.attendance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-unit);
+  border-bottom: 1px solid var(--clr-muted);
+}
+
+/* Grade calculator table */
+.grade-table th,
+.grade-table td {
+  padding: var(--spacing-unit);
+  border: 1px solid var(--clr-muted);
+}
+
+/* Notes */
+#notes-area {
+  width: 100%;
+  height: 250px;
+  resize: vertical;
+}
+
+/* -------------------------------------------------
+   Responsive
+   ------------------------------------------------- */
+@media (max-width: 768px) {
+  #sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #menu-toggle {
+    display: block;
+  }
+  .nav-list {
+    display: none;
+    flex-direction: column;
+    background: var(--clr-surface);
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+  }
+  .nav-list.show {
+    display: flex;
+  }
+  #main-content {
+    margin-left: 0;
+    margin-top: var(--gap);
+  }
+}

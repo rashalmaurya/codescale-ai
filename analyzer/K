@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""
+Simple command-line calculator.
+
+Run without arguments to start an interactive REPL.
+Provide an expression as a command-line argument to evaluate it once.
+"""
+
+import ast
+import operator
+import sys
+
+# Mapping of AST operators to actual functions
+OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+    ast.USub: operator.neg,
+    ast.UAdd: operator.pos,
+}
+
+def eval_node(node):
+    """Recursively evaluate an AST node, allowing only safe arithmetic."""
+    if isinstance(node, ast.Expression):
+        return eval_node(node.body)
+    elif isinstance(node, ast.Num):  # For Python <3.8
+        return node.n
+    elif isinstance(node, ast.Constant):  # For Python >=3.8
+        if isinstance(node.value, (int, float)):
+            return node.value
+        raise ValueError(f"Unsupported constant type: {type(node.value)}")
+    elif isinstance(node, ast.BinOp):
+        left = eval_node(node.left)
+        right = eval_node(node.right)
+        op_type = type(node.op)
+        if op_type in OPS:
+            return OPS[op_type](left, right)
+        raise ValueError(f"Unsupported binary operator: {op_type}")
+    elif isinstance(node, ast.UnaryOp):
+        operand = eval_node(node.operand)
+        op_type = type(node.op)
+        if op_type in OPS:
+            return OPS[op_type](operand)
+        raise ValueError(f"Unsupported unary operator: {op_type}")
+    elif isinstance(node, ast.Paren):
+        return eval_node(node.value)
+    else:
+        raise ValueError(f"Unsupported expression: {ast.dump(node)}")
+
+def calculate(expr: str):
+    """Parse and evaluate a mathematical expression safely."""
+    try:
+        parsed = ast.parse(expr, mode='eval')
+        return eval_node(parsed)
+    except Exception as e:
+        raise ValueError(f"Invalid expression '{expr}': {e}")
+
+def repl():
+    """Read-Eval-Print Loop for interactive calculations."""
+    print("Simple Calculator REPL. Type 'exit' or Ctrl-D to quit.")
+    while True:
+        try:
+            line = input(">>> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nExiting.")
+            break
+        if line.lower() in {"exit", "quit"}:
+            print("Goodbye.")
+            break
+        if not line:
+            continue
+        try:
+            result = calculate(line)
+            print(result)
+        except ValueError as err:
+            print(f"Error: {err}")
+
+def main():
+    if len(sys.argv) > 1:
+        expr = " ".join(sys.argv[1:])
+        try:
+            result = calculate(expr)
+            print(result)
+        except ValueError as err:
+            print(f"Error: {err}")
+            sys.exit(1)
+    else:
+        repl()
+
+if __name__ == "__main__":
+    main()
