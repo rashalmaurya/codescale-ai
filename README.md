@@ -1,15 +1,25 @@
-﻿# CodeScale AI
+# CodeScale AI
 
-An AI-powered coding workspace that lives inside VS Code. CodeScale gives you one panel with a "Choose a tool" screen, a chat assistant that **remembers your projects and context**, and an engine that **adapts to how you work**.
+> Find slow code, benchmark alternatives, and verify faster versions before you ship.
 
-AI features run on [Groq](https://groq.com) (default model `openai/gpt-oss-120b`). Pictures are read first by a Groq vision model, and its description is passed to the main model.
+CodeScale AI is a VS Code extension that finds code which works on small input but breaks on big input. It measures real run times with a Python engine, then uses AI ([Groq](https://groq.com), default model `openai/gpt-oss-120b`) to suggest and explain better versions. One panel holds a "Choose a tool" screen and a chat assistant that **remembers your projects and context** and **adapts to how you work**.
+
+<p align="center">
+  <img src="docs/screenshots/tools.png" alt="CodeScale AI panel: the CodeScale robot and the Choose a tool screen" width="340">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/tools-more.png" alt="More tools: Suggest Tests, Suggest Data Structures, Benchmark Function, Analyze Complexity, Code Movie" width="340">
+</p>
+
+**Evidence first, AI second.** Numbers come from running your code. AI writes the suggestion, and you can run a check that the new version gives the same answer.
 
 ---
 
 ## Highlights
 
 - **One panel, many tools**: code analysis, optimization, security, data cleaning, design, plugins and GitHub in one place.
-- **Chat with CodeScale**: a project-aware assistant that remembers you, plans projects, designs UIs and writes real files.
+- **Measured, not guessed**: benchmarks, worst-case input search and crossover search run your real code and report the times.
+- **Safe changes**: optimized code is shown as a diff, can be verified against the original, and can be undone.
+- **Chat with CodeScale**: a project-aware assistant that remembers you, plans projects, designs UIs and writes real files after you approve.
 - **Context remembering**: chat history, memory notes, project plans, design tokens, database schema and your reference photo are saved and reused.
 - **Adaptive behavior**: CodeScale learns from how you use it and changes its replies to suit you. You can view, pause or erase this at any time.
 - **Privacy first**: code is scanned for secrets before it is sent anywhere, and you approve before AI calls.
@@ -57,7 +67,7 @@ CodeScale has an optional personalization engine (`adaptive.js`) that learns *ho
 
 | Command | What it does |
 |---|---|
-| `/me` or `/profile` | Shows what CodeScale has learned about how you work. |
+| `/me` | Shows what CodeScale has learned about how you work. |
 | `/adaptive off` | Stops using and updating what it learned (it keeps the data). |
 | `/adaptive on` | Turns learning back on. |
 | `/forget-me` | Erases everything it learned. |
@@ -103,8 +113,8 @@ If `adaptive.js` is missing, CodeScale simply works as before.
 - **Analyze Repository** and **Check Code Hygiene**.
 
 ### Security
-- **Scan for Secrets** in code.
-- **Security Shield**: scans a file, folder or project for risky code and AI-app holes, gives a score and fixes, and checks text for prompt injection.
+- **Scan for Secrets** in code (Command Palette: *CodeScale AI: Scan for Secrets*).
+- **Security Shield**: scans a file, folder or project for risky code and AI-app holes, gives a score and fixes, and checks text for prompt injection. *(Its screen is built, but the tool list has no tile that opens it yet. See Known limitations.)*
 - **API Security Auditor**: finds API keys in files, Git history and GitHub repos, shows where each is stored and used, rates risk, and explains how to revoke or rotate. Supports multiple accounts.
 - **Automatic secret guard**: before anything is sent to Groq, CodeScale scans for secrets and blocks the request if it finds any.
 
@@ -118,24 +128,67 @@ If `adaptive.js` is missing, CodeScale simply works as before.
 
 ### Workflow
 - **GitHub**: connect multiple accounts, browse recent repos, create or select repos, switch branches, commit, pull, push, publish, download and view diffs.
+- **API Keys gateway**: lets a signed-in user create their own `csk_` keys that work like a Groq key. The server and key store are in `gateway/` and the extension routes `apk` messages to it. *(The chat window has no screen for it yet.)*
 - **History**: a log of changes with the option to restore earlier versions.
 - **Settings**: API key, vision model override (`codescale-ai.visionModel`) and preferences.
 
 ### Fun and polish
 - **Pet Studio** and a **Pet in editor** overlay.
+- **Tool rabbits**: little rabbits sit on the tools, wander from tool to tool, and hop over to the tool you point at, click or tab to. Switch them off in the settings, or with your system's reduced-motion setting.
 - Multiple chat themes and layouts (including Retro, Comic and Doodle styles).
 
 ---
 
 ## Getting started
 
-1. Install the extension and reload VS Code.
-2. Open the Command Palette and run **CodeScale AI: Set Groq API Key**.
-3. Run **CodeScale AI: Open Chat** to open the panel.
-4. Pick a tool, or start talking to Chat with CodeScale.
-5. Type `/help` in chat to see the commands.
+### What you need
 
-**Useful commands** (Command Palette, under "CodeScale AI"): Set API Key, Check API Key, Test Groq, Suggest Tests, Benchmark Function, Suggest DSA, Optimize with AI, Read Workspace, Analyze Current File.
+| Needed | Version | Used for |
+|---|---|---|
+| [VS Code](https://code.visualstudio.com) | 1.85 or newer | Running the extension |
+| [Node.js](https://nodejs.org) | Current LTS | `npm install` (installs `groq-sdk`) |
+| [Python](https://www.python.org) | 3.12 or newer | The analysis engine (`analyzer/`). The extension looks for `py -3.12`, `python` or `python3`, and falls back to `uv` if it is installed. |
+| [Groq API key](https://console.groq.com) | free account | Every AI feature |
+| `pytest` (optional) | any recent | The **Run Tests** tool: `py -m pip install pytest` |
+
+### Run it from source
+
+```bash
+git clone https://github.com/rashalmaurya/codescale-ai.git
+cd codescale-ai
+npm install
+code .
+```
+
+1. In VS Code press **F5** (or **Ctrl+F5**). A second window opens with `[Extension Development Host]` in its title. Use that window.
+2. Press **Ctrl+Shift+P**, run **CodeScale AI: Set Groq API Key**, and paste your key.
+3. Run **CodeScale AI: Open Chat**. The panel opens.
+4. Open a project folder (**File > Open Folder**), then double-click a file or folder in the panel so `Target:` shows it.
+5. Click a tool, or start talking to Chat with CodeScale. Type `/help` in the chat to see the chat commands.
+
+If the window says the extension host did not start in time, run it without the debugger (**Ctrl+F5**).
+
+### Command Palette commands
+
+| Command | What it does |
+|---|---|
+| Open Chat | Opens the CodeScale panel |
+| Set / Check Groq API Key, Test Groq Connection | Manage and test your key |
+| Read Workspace | Counts the files in the open folder (up to 100) |
+| Analyze Current File | Analyzes the open Python file, with warnings in the Problems panel and a summary |
+| Analyze Repository | Scans every Python file in a folder with the static analyzers |
+| Check Code Hygiene | Finds unused imports, unused variables and repeated work inside loops |
+| Benchmark Function | Times a function on growing inputs |
+| Suggest Data Structures | Spots slow list patterns and suggests better ones |
+| Suggest Tests / Run Tests | Proposes tests, runs them with pytest |
+| Find Worst-Case Input | Searches for the input that makes a function slowest |
+| Find Crossover Between Two Versions | Finds the size where one version overtakes the other |
+| Verify Optimized Version | Checks a faster version returns the same results |
+| Optimize with AI (Diff Preview) | Suggests a faster version and shows the diff first |
+| Scan for Secrets | Looks for keys and passwords in code |
+| Clean CSV File | Cleans a CSV file |
+| Show History / Export Report | Past results and a report |
+| Set as Target / Remove from Quick Targets | Manage the **Quick Targets** list in the activity bar |
 
 ---
 
@@ -150,21 +203,54 @@ If `adaptive.js` is missing, CodeScale simply works as before.
 
 ---
 
-## Project structure
+## Repository layout
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
 | `extension.js` | Main extension: commands, Groq client, chat agent, tool routing, GitHub. |
-| `chat.html` | The webview UI: tool screen, chat, themes, studios. |
+| `webview/chat.html` | The panel UI: tool screen, chat, themes, studios. |
+| `webview/error-fixer.html` | The Error Solver screen. |
+| `analyzer/` | Python engine: complexity, benchmark, worst case, crossover, data cleaner, secret scanner, code movie. Many files here are also run by `tests/`. |
 | `adaptive.js` | Personalization engine (optional). |
+| `groq-pool.js` | Groq client and key handling. |
 | `sdi/`, `dataclean/` | System Design and Clean Data modules. |
 | `plugin-studio.js`, `ai-studio.js`, `error-fixer.js` | Plugin Studio, AI Engineering Studio, Error Solver. |
-| `sketch-studio.js`, `pet-studio.js`, `pet-overlay.js` | Sketch to Web and pet features. |
-| `api-auditor-accounts.js`, `security-shield.js` | API Security Auditor and Security Shield. |
-| `crossover-core.js`, `verify.js`, `phase4.js`, `phase5.js`, `history.js` | Analysis engine, verification and history. |
+| `sketch-studio.js`, `pet-studio.js`, `pet-art.js`, `pet-overlay.js` | Sketch to Web and the pet features. |
+| `api-auditor.js`, `api-auditor-accounts.js`, `security-shield.js` | API Security Auditor and Security Shield. |
+| `crossover-core.js`, `verify.js`, `phase4.js`, `phase5.js`, `history.js` | Analysis helpers, verification and history. |
+| `gateway/`, `gateway-server.js` | API Keys gateway: server, key store, Dockerfile and `render.yaml` for hosting. |
+| `tests/` | Python tests (pytest). |
+| `docs/screenshots/` | Images used in this README. |
+| `ARCHITECTURE.md`, `PROGRESS.md` | Design notes and a log of what was checked. |
+
+Every optional module loads on its own. If one is missing or broken, the rest of CodeScale keeps working.
+
+---
+
+## Tests
+
+```bash
+py -m pip install pytest
+py -m pytest          # Python engine tests in tests/
+```
+
+---
+
+## Known limitations
+
+- **Python only for the analysis engine.** Complexity, benchmark, worst case and crossover work on Python functions.
+- **Security Shield and API Keys have no screen in the tool list yet.** Their code is in the repository and loads with the extension, but no tile opens them. *Scan for Secrets* works from the Command Palette.
+- **AI features need a Groq key and internet.** Their wording changes from one run to the next.
+- **Worst case is "worst observed".** The tool reports the slowest input it measured. It is a measurement, not a proof.
+- **Some files are not used by `extension.js`.** `attachments.js`, `changeset.js`, `memory.js`, `safety.js`, `store.js`, `tools.js`, `vscode-ui.js`, `worker.js`, `profiles.js`, `projects.js`, `github.js` and `extension-snippet.js` are earlier experiments. `agent.test.js` and `ui.test.js` test an `agent/` folder that is not in this repository, so they do not run.
+- **Not published on the VS Code Marketplace.** Run it from source as shown above.
 
 ---
 
 ## Tech
 
-VS Code Extension API, Node.js, Groq SDK (`groq-sdk`), HTML/CSS/JS webview.
+VS Code Extension API, Node.js, Groq SDK (`groq-sdk`), a Python 3.12 engine (standard library only), and an HTML/CSS/JS webview.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
