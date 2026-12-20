@@ -1,0 +1,36 @@
+QUESTIONS FOR THE "COLLEGE NOTES HELPER" APP  (notes file: CS201_class_notes.pdf)
+
+Type these in the "Try" tab. Each answer below IS in the notes. The app should answer in simple
+words and name the file, like [CS201_class_notes.pdf]. (Wording changes each time: the AI writes it.)
+
+ 1. Why is list.pop(0) slow, and what should I use instead?
+    -> It shifts every other item, so it is O(n). Use collections.deque and popleft(), which is O(1).
+
+ 2. Which input is the worst case for quick sort with the first item as pivot?
+    -> An input that is already sorted (or sorted in reverse). The time becomes O(n^2).
+
+ 3. How many comparisons does binary search need for 1,000,000 sorted items?
+    -> At most 20.
+
+ 4. Which sorting algorithm is stable and always O(n log n)?
+    -> Merge sort (it needs O(n) extra space).
+
+ 5. What does Lab 3 ask me to do?
+    -> Remove duplicate customer records from a file of 10,000 rows. Correct first, then faster.
+
+ 6. How many calls does naive fib(40) make, and how do I fix it?
+    -> About 331 million calls. Use memoization (a dictionary or functools.lru_cache): O(n).
+
+ 7. What is the cost of "x in my_list" and how do I speed up a loop that uses it?
+    -> O(n) each time. Build a set once; then membership is O(1) on average.
+
+THESE ARE NOT IN THE NOTES. The app should say it cannot find the answer (it must not invent one):
+
+ 8. Explain Dijkstra's shortest path algorithm.
+    -> Notes say graphs are in the next set of notes. Expected: "not in these notes".
+
+ 9. What is the capital of the planet Zorgon?
+    -> Expected: "not in these notes".
+
+TIP: in the "Test" tab you can add questions 1 to 9 as tests, mark 8 and 9 as "should refuse",
+then click "Run all tests".

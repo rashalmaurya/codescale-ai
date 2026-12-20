@@ -15,7 +15,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
-extend-exclude = ["analyzer/sample.py"]
+extend-exclude = ["analyzer/sample.py", "demo"]
 
 [tool.ruff.lint]
 ignore = [

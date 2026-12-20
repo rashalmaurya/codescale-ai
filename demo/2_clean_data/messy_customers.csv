@@ -1,0 +1,35 @@
+customer_id,name,email,phone,city,signup_date,age,total_spent
+1001,Ananya Mehta,ananya.mehta@example.com,9862992312,Pune,2026-02-27,52,12837.46
+1002,Divya Sharma,divya.sharma@example.com,9878106871,Mumbai,2026-01-03,45,55310.08
+1003,Sneha Patil,sneha.patil@example.com,9883960310,Bengaluru,2026-01-27,54,16726.28
+1004,Rahul Gupta,rahul.gupta@example.com,,Chennai,2026-10-13,21,29477.05
+1005,Arjun Mehta,arjun.mehta@example.com,9848870700,Bengaluru,2026-03-18,25,75330.39
+1006,Arjun Mehta,arjun.mehta@example.com,9823831903,Chennai,2026-10-21,30,49310.12
+1007,Arjun Patil,arjun.patil@example.com,9885748230,Pune,2026-10-07,,89681.68
+1008,Karan Kulkarni,karan.kulkarni@example.com,9872492024,Chennai,2026-08-12,37,33061.23
+1009,Neha Iyer,neha.iyer@example.com,9820986393,Chennai,2026-05-17,49,45520.93
+1010,Meera Singh,meera.singh@example.com,9891733095,Pune,2026-02-17,44,22121.96
+1011,Ananya Mehta,N/A,9875627516,Bengaluru,2026-01-22,22,73648.73
+1012,Ishaan Kulkarni,ishaan.kulkarni@example.com,9855650450,Delhi,2026-10-16,55,60295.08
+1013,Pooja Patil,pooja.patil@example.com,9846230636,Bengaluru,2026-12-22,22,
+1014,Neha Singh,neha.singh@example.com,9896856164,Chennai,2026-11-27,46,37802.91
+1015,Karan Kulkarni,karan.kulkarni@example.com,9813028344,pune,2026-06-06,57,15847.63
+1016,Aarav Iyer,aarav.iyer@example.com,9848578460,PUNE ,2026-12-08,43,51742.63
+1017,Priya Mehta,priya.mehta@example.com,9870288912,Bengaluru,2026-09-09,26,56929.70
+1018,Vikram Reddy,vikram.reddy@example.com,9858153450,Bengaluru,12/03/2026,23,23597.19
+1019,Sneha Iyer,sneha.iyer@example.com,9811619076,Bengaluru,"March 5, 2026",34,37453.00
+1020,Rohan Reddy,rohan.reddy@example.com,9881751584,Delhi,2026-10-19,38,16948.88
+1021,Pooja Nair,pooja.nair@example.com,9892891895,Pune,2026-08-28,unknown,73804.50
+1022,Karan Reddy,karan.reddy@example.com,9862897893,Pune,2026-08-21,43,"$1,250.50"
+1023,Priya Iyer,priya.iyer@example.com,9869139937,Mumbai,2026-02-11,56,7391.13
+1024,Aarav Gupta,aarav.gupta@example.com,9830302435,Chennai,2026-02-12,57,3842.09
+1025,Pooja Iyer,pooja.iyer@example.com,9892418944,Bengaluru,2026-03-21,34,46033.77
+1026,Ananya Joshi,ananya.joshi@example.com,9826487605,Pune,2026-08-15,48,63917.39
+1027,Priya Mehta,priya.mehta@example.com,9823715389,Delhi,2026-12-09,48,21660.66
+1028,Aarav Iyer,aarav.iyer@example.com,9880901507,Delhi,2026-03-23,52,4044.97
+1029,Arjun Singh,arjun.singh@example.com,9896290869,Pune,2026-12-28,34,68447.46
+1030,Aditya Mehta,aditya.mehta@example.com,9857740731,Mumbai,2026-09-18,50,43709.81
+1003,Sneha Patil,sneha.patil@example.com,9883960310,Bengaluru,2026-01-27,54,16726.28
+1006,  ARJUN MEHTA  ,arjun.mehta@example.com,9823831903,Chennai,2026-10-21,30,49310.12
+1010,Meera Singh,MEERA.SINGH@EXAMPLE.COM,9891733095,Pune,2026-02-17,44,22121.96
+,,,,,,,

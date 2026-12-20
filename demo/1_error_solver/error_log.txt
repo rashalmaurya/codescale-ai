@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "buggy_report.py", line 29, in <module>
+    print(build_summary(SALES))
+          ^^^^^^^^^^^^^^^^^^^^
+  File "buggy_report.py", line 23, in build_summary
+    avg = average_by_region(rows, region)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "buggy_report.py", line 16, in average_by_region
+    amounts = [row["amount"] for row in rows if row["region"] == region]
+               ~~~^^^^^^^^^^
+KeyError: 'amount'

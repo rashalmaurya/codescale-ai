@@ -168,6 +168,10 @@ code .
 
 If the window says the extension host did not start in time, run it without the debugger (**Ctrl+F5**).
 
+### Try it with the demo pack
+
+The `demo/` folder has small files made for each tool: a script that crashes (Error Solver), a messy CSV (Clean Data), tests with one that fails on purpose (Run Tests), code that is slow on sorted input (Find Worst-Case Input), two versions of one function (Find Crossover), and a 4-page college notes PDF for AI Engineering Studio. Open `demo/` in the test window and follow [demo/README.md](demo/README.md).
+
 ### Command Palette commands
 
 | Command | What it does |
@@ -220,6 +224,7 @@ If the window says the extension host did not start in time, run it without the 
 | `crossover-core.js`, `verify.js`, `phase4.js`, `phase5.js`, `history.js` | Analysis helpers, verification and history. |
 | `gateway/`, `gateway-server.js` | API Keys gateway: server, key store, Dockerfile and `render.yaml` for hosting. |
 | `tests/` | Python tests (pytest). |
+| `demo/` | Demo pack: sample files for each tool and a notes PDF. One test in `demo/4_run_tests` fails on purpose. |
 | `docs/screenshots/` | Images used in this README. |
 | `ARCHITECTURE.md`, `PROGRESS.md` | Design notes and a log of what was checked. |
 
