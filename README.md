@@ -251,6 +251,13 @@ py -m pytest          # Python engine tests in tests/
 
 VS Code Extension API, Node.js, Groq SDK (`groq-sdk`), a Python 3.12 engine (standard library only), and an HTML/CSS/JS webview.
 
+## Credits
+
+CodeScale AI is a group project, built by:
+
+- Shreya Sen
+- Rashal Maurya
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

@@ -1,7 +1,7 @@
 """Demo file for Phase 2 — benchmark, DSA, test suggestion, crossover."""
 
-password = "shreya"  # IGNORE
-api_key = "shreya"  # IGNORE
+password = "demo12"  # IGNORE
+api_key = "demo12"  # IGNORE
 
 
 def unique(items):

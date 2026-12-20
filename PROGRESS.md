@@ -10,7 +10,7 @@ Paste this file (or the relevant section) at the top of every new chat.
 ## Project Snapshot
 
 - **Name:** CodeScale AI (extension id `codescale-ai`)
-- **Repo:** https://github.com/shreyaya-sen/Proactive-Code-Scalability-Optimizer-
+- **Repo:** https://github.com/rashalmaurya/codescale-ai
 - **Local folder:** `D:\Capstone Project\codescale-ai`
 - **Stack:** VS Code extension (JavaScript), Python 3.12 engine via `uv`, Groq `openai/gpt-oss-120b`
 - **Goal:** International AI coding competition + capstone
